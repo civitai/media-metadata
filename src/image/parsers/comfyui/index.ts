@@ -107,6 +107,7 @@ const TEXT_ENCODE_CLASS = /textencode/i;
 type WorkflowNode = {
   id?: number | string;
   type?: string;
+  inputs?: unknown;
   widgets_values?: unknown;
   /** Newer frontends also key the widget values by name. */
   widgets_values_named?: unknown;
@@ -122,21 +123,35 @@ function nonEmptyString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim().length > 0 ? value : undefined;
 }
 
+/** Widgets converted to a link: ComfyUI keeps their last typed value, which is not what ran. */
+function linkedWidgets(node: WorkflowNode): Set<string> {
+  const linked = new Set<string>();
+  if (!Array.isArray(node.inputs)) return linked;
+  for (const input of node.inputs) {
+    const name = asRecord(asRecord(input)?.widget)?.name;
+    if (typeof name === 'string' && asRecord(input)?.link != null) linked.add(name);
+  }
+  return linked;
+}
+
 /** Positional widgets don't say which slot is the text; guessing stored `token_normalization` as a prompt, so read slot 0 or decline. */
 function promptWidget(node: WorkflowNode, target: 'positive' | 'negative'): string | undefined {
+  const keys = ['text', `text_${target}`, 'text_g', 'populated_text'];
+  const linked = linkedWidgets(node);
   const named = asRecord(node.widgets_values_named) ?? asRecord(node.widgets_values);
   if (named) {
-    for (const key of ['text', `text_${target}`, 'text_g', 'populated_text'])
-      if (nonEmptyString(named[key])) return named[key] as string;
+    for (const key of keys)
+      if (!linked.has(key) && nonEmptyString(named[key])) return named[key] as string;
     return undefined;
   }
+  if (keys.some((key) => linked.has(key))) return undefined;
   return Array.isArray(node.widgets_values) ? nonEmptyString(node.widgets_values[0]) : undefined;
 }
 
 /**
- * ComfyUI keeps a node's last widget value in the UI `workflow` graph after that
- * widget is converted to a link, so a prompt fed in from another node is absent
- * from the executed `prompt` graph but still present in `workflow`.
+ * Reads an encode node's prompt widget from the UI `workflow` graph when the
+ * executed `prompt` graph's text is a link the parser could not resolve. A widget
+ * whose input is linked is skipped: its stored value predates the link.
  */
 export function createWidgetTextFallback(
   workflowJson: string | undefined,

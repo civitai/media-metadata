@@ -2,7 +2,6 @@
   "generator": "comfyui",
   "madeOnSite": false,
   "meta": {
-    "prompt": "score_9, score_8, score_7,realistic,\nbeautiful face,exquisite facial features,\nbeautiful_detailed_eyes,\nnangongwan, hshiart, facial mark, forehead mark,eyelashes, brown eyes, \n\n1girl, solo, long silky black hair, delicate thin drop earrings, cowboy shot, plain seamless off-white minimalist background, soft wrap-around box studio light, diffused front fill light, no harsh shadows, milky soft glow overlay, ultra-fine realistic skin texture, subtle skin pores and faint natural blush retained, matte satin picture texture, shallow depth of field, soft lens bokeh, low contrast creamy tone, clean high-key aesthetic, gentle facial expression, hair strands catch soft light with faint translucent edges, professional commercial portrait, 8K ultra detailed",
     "negativePrompt": "score_1, score_2, score_3, worst quality, low quality, bad anatomy, bad hands, extra fingers, deformed body, blurry, low resolution, poorly drawn face ,Image cropping，Out of frame",
     "cfgScale": 5,
     "steps": 30,
@@ -58,7 +57,6 @@
     "Model": "anima_aestheticV11"
   },
   "generation": {
-    "prompt": "score_9, score_8, score_7,realistic,\nbeautiful face,exquisite facial features,\nbeautiful_detailed_eyes,\nnangongwan, hshiart, facial mark, forehead mark,eyelashes, brown eyes, \n\n1girl, solo, long silky black hair, delicate thin drop earrings, cowboy shot, plain seamless off-white minimalist background, soft wrap-around box studio light, diffused front fill light, no harsh shadows, milky soft glow overlay, ultra-fine realistic skin texture, subtle skin pores and faint natural blush retained, matte satin picture texture, shallow depth of field, soft lens bokeh, low contrast creamy tone, clean high-key aesthetic, gentle facial expression, hair strands catch soft light with faint translucent edges, professional commercial portrait, 8K ultra detailed",
     "negativePrompt": "score_1, score_2, score_3, worst quality, low quality, bad anatomy, bad hands, extra fingers, deformed body, blurry, low resolution, poorly drawn face ,Image cropping，Out of frame",
     "steps": 30,
     "cfgScale": 5,
