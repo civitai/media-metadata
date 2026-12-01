@@ -80,13 +80,28 @@ describe('comfyUiParser - engine + workflow', () => {
     expect(meta.engine).toBe('ComfyUI');
   });
 
-  it('sets engine=Civitai when the workflow carries civitai airs', () => {
+  const airsWorkflow = '{"extra":{"airs":["urn:air:sdxl:checkpoint:civitai:123@456"]}}';
+
+  it('sets engine=Civitai for an on-site generation carrying civitai airs', () => {
     const meta = detectAndParse({
       prompt: '{}',
-      workflow: '{"extra":{"airs":["urn:air:sdxl:checkpoint:civitai:123@456"]}}',
+      workflow: airsWorkflow,
       extraMetadata: { ...baseExtra, workflowId: 'txt2img' },
     });
     expect(meta.engine).toBe('Civitai');
+  });
+
+  it('treats the on-site Artist marker as on-site even without extraMetadata', () => {
+    const meta = detectAndParse({ prompt: '{}', workflow: airsWorkflow, Artist: 'ai' });
+    expect(meta.engine).toBe('Civitai');
+    expect(meta.comfy).toBeUndefined();
+  });
+
+  it('keeps an off-site graph that embeds airs as ComfyUI, with its workflow and resources', () => {
+    const meta = detectAndParse({ prompt: '{}', workflow: airsWorkflow });
+    expect(meta.engine).toBe('ComfyUI');
+    expect(meta.comfy).toBe(`{"prompt": {}, "workflow": ${airsWorkflow}}`);
+    expect(meta.civitaiResources).toEqual([{ modelVersionId: 456, type: 'checkpoint' }]);
   });
 
   it('preserves the full workflow key (variant not stripped in the parser)', () => {

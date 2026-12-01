@@ -18,19 +18,19 @@ const TINY_PNG = new Uint8Array([
 ]);
 
 describe('PNG eXIf chunk', () => {
-  it('writes Artist/Software into an eXIf chunk that ExifReader reads back', () => {
+  it('writes Artist/Software into an eXIf chunk that ExifReader reads back', async () => {
     const out = setExifChunk(TINY_PNG, createExifTiff({ artist: 'ai', software: 'job-1234' }));
-    const exif = extractExif(out);
+    const exif = await extractExif(out);
     // ExifReader surfaces ASCII tag values as arrays
     expect(exif.Artist).toEqual(['ai']);
     expect(exif.Software).toEqual(['job-1234']);
   });
 
-  it('replaces an existing eXIf chunk instead of stacking a second one', () => {
+  it('replaces an existing eXIf chunk instead of stacking a second one', async () => {
     const once = setExifChunk(TINY_PNG, createExifTiff({ artist: 'first' }));
     const twice = setExifChunk(once, createExifTiff({ artist: 'second' }));
     expect(parseChunks(twice).filter((c) => c.type === 'eXIf')).toHaveLength(1);
-    expect(extractExif(twice).Artist).toEqual(['second']);
+    expect((await extractExif(twice)).Artist).toEqual(['second']);
   });
 
   it('places the chunk after IHDR, before IDAT', () => {

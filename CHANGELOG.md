@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+**Breaking: `extractExif` is now async** (returns `Promise<ExifData>`). ExifReader inflates
+compressed PNG text chunks (zTXt, compressed iTXt) only in async mode, so a PNG whose ComfyUI
+`prompt`/`workflow` or A1111 `parameters` chunk was compressed read as no metadata. Civitai's own
+on-site ComfyUI generations are written this way. `readMetadata` was already async and is
+unchanged for callers. civitai carried this as a pnpm patch on 0.4.0.
+
+**ComfyUI files with embedded AIRs keep `engine: 'ComfyUI'`.** The civitai plugin labelled any
+graph with `workflow.extra.airs` as `engine: 'Civitai'` and dropped its `comfy` workflow, so a
+custom save node that embeds AIRs (for resource auto-detection on upload) erased the user's graph.
+`'Civitai'` now also needs an on-site marker: `extraMetadata`, EXIF `Artist: ai`, or the legacy
+on-site format. The AIRs still resolve to `civitaiResources`.
+
+**A1111 text saved beside a ComfyUI graph keeps the graph.** ComfyUI image-saver nodes write an
+A1111 `parameters` summary next to the `prompt`/`workflow` chunks. A1111 detection runs first, so
+the file read as `automatic1111` and the graph was dropped. The A1111 reading is unchanged, and the
+graph is now attached as `comfy` with `engine: 'ComfyUI'`. A chunk counts only when it is a graph:
+an API `prompt` with `class_type` nodes, or a UI `workflow` with `nodes`.
+
 ## 0.3.0 — 2026-09-15
 
 **A1111 / Forge LoRAs stopped auto-linking on upload (regression, 2026-08-31 to 2026-09-15).**

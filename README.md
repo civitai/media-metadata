@@ -124,6 +124,8 @@ authoritative.
 | RuinedFooocus                                          | PNG                      | JSON in `parameters` with a `software` marker                    |
 
 Detection order matters (formats overlap) and is preserved from the original app implementation.
+A1111 is checked first, so a ComfyUI image-saver file that writes `parameters` beside its graph
+reads as `automatic1111`; the graph is kept as `comfy` with `engine: 'ComfyUI'`.
 
 ## Writing
 
@@ -220,8 +222,10 @@ both are supported public API for any consumer, civitai-affiliated or not.
 It adds: `Civitai resources:` / `Civitai metadata:` details-line blocks (with AIR → version-id
 resolution, overridable via `civitai({ resolveAir })`), the `CivitaiModelSelector` ComfyUI node,
 civitai's on-site generation formats (legacy UserComment JSON, curated `extraMetadata`
-summaries), workflow-AIR → `civitaiResources` resolution with `engine: 'Civitai'`, and the
-`madeOnSite` marker.
+summaries), workflow-AIR → `civitaiResources` resolution, and the `madeOnSite` marker. A
+ComfyUI file is labelled `engine: 'Civitai'` only when its AIRs come with an on-site marker
+(`extraMetadata`, EXIF `Artist: ai`, or the legacy format); AIRs alone keep `engine: 'ComfyUI'`
+and the `comfy` workflow.
 
 Civitai's orchestrator writes standard A1111 text with its blocks appended, so **without the
 plugin the standard fields (prompt, sampler, steps, size, …) still parse fully** — the core lifts

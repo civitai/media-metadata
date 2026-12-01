@@ -240,3 +240,35 @@ describe('collectResources - a Lora hashes block that arrives as a string', () =
     );
   });
 });
+
+// ComfyUI image-saver nodes write A1111 `parameters` beside the graph (civitai/civitai#4124).
+describe('automatic1111Parser - ComfyUI graph saved beside the parameters', () => {
+  const parameters =
+    'a cat\nSteps: 20, Sampler: Euler, Civitai resources: [{"air":"urn:air:sdxl:checkpoint:civitai:123@456"}]';
+  const apiGraph = '{"3": {"class_type": "KSampler", "inputs": {"seed": 1}}}';
+  const uiWorkflow = '{"last_node_id": 3, "nodes": [{"id": 3, "type": "KSampler"}]}';
+  const parseWith = (exif: Record<string, unknown>) =>
+    automatic1111Parser.parse(automatic1111Parser.detect(exif, ctx)!, ctx);
+
+  it('keeps the A1111 reading and attaches the graph as comfy', () => {
+    const meta = parseWith({ parameters, prompt: apiGraph, workflow: uiWorkflow });
+    expect(meta.prompt).toBe('a cat');
+    expect(meta.civitaiResources).toEqual([{ modelVersionId: 456, type: 'checkpoint' }]);
+    expect(meta.engine).toBe('ComfyUI');
+    expect(JSON.parse(meta.comfy as string)).toEqual({
+      prompt: JSON.parse(apiGraph),
+      workflow: JSON.parse(uiWorkflow),
+    });
+  });
+
+  it('keeps only the workflow when the prompt chunk is not a node graph', () => {
+    const meta = parseWith({ parameters, prompt: '{"positive": "a cat"}', workflow: uiWorkflow });
+    expect(JSON.parse(meta.comfy as string)).toEqual({ workflow: JSON.parse(uiWorkflow) });
+  });
+
+  it('adds nothing when neither chunk is a graph', () => {
+    const meta = parseWith({ parameters, prompt: '{"positive": "a cat"}' });
+    expect(meta.comfy).toBeUndefined();
+    expect(meta.engine).toBeUndefined();
+  });
+});
