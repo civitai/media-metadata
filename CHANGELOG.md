@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-11-30
 
 **Breaking: `extractExif` is now async** (returns `Promise<ExifData>`). ExifReader inflates
 compressed PNG text chunks (zTXt, compressed iTXt) only in async mode, so a PNG whose ComfyUI
