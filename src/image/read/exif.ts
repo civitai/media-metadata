@@ -30,12 +30,14 @@ export async function toBytes(input: BinaryInput): Promise<Uint8Array> {
  * Read all EXIF/text-chunk tags from image bytes and flatten each tag to its
  * `.value`. An EXIF `UserComment` additionally gets normalized to a Uint8Array
  * under the `userComment` key (raw bytes, encoding header included).
+ * Async because ExifReader inflates compressed PNG text chunks (zTXt, compressed iTXt) only in
+ * async mode; read synchronously, a compressed ComfyUI `prompt` or A1111 `parameters` is lost.
  */
-export function extractExif(bytes: Uint8Array): ExifData {
+export async function extractExif(bytes: Uint8Array): Promise<ExifData> {
   let tags: ExifReader.Tags = {} as ExifReader.Tags;
   try {
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    tags = ExifReader.load(buffer, { includeUnknown: true });
+    tags = await ExifReader.load(buffer, { includeUnknown: true, async: true });
   } catch {
     // unreadable/absent metadata block: return no tags
   }

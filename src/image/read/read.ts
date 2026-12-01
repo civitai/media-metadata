@@ -61,7 +61,7 @@ export async function readMetadata(
 ): Promise<MediaMetadata> {
   const bytes = await toBytes(input);
   const format = sniffFormat(bytes);
-  const exif = extractExif(bytes);
+  const exif = await extractExif(bytes);
 
   const plugins = options?.plugins;
   // plugins transform the base registry (explicit or default); explicit context wins over plugin context

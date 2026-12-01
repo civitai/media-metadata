@@ -1,5 +1,40 @@
 [
   {
+    "file": "automatic1111/a1111-with-comfy-135061524.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/78e764d7-7f52-4b20-8f51-86291dfca5e2/original=true/78e764d7-7f52-4b20-8f51-86291dfca5e2.jpeg",
+    "sha256": "198c3ed8bc755003df91f6cb5ec5222f8bb4f4a69e6159f62bb40c75629cc55c",
+    "generator": "automatic1111",
+    "notes": "ComfyUI image-saver upload: A1111 parameters plus the ComfyUI graph; the graph is kept as comfy"
+  },
+  {
+    "file": "automatic1111/a1111-with-comfy-142527415.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/f3b5cf96-4ff2-42bc-b232-93a63b635bf5/original=true/f3b5cf96-4ff2-42bc-b232-93a63b635bf5.jpeg",
+    "sha256": "e6b3399ae842af4534b1da278a866478e1d04a588b13763e0748397b513b2c3c",
+    "generator": "automatic1111",
+    "notes": "ComfyUI image-saver upload: A1111 parameters plus both graphs, NaN widget values; the graph is kept as comfy"
+  },
+  {
+    "file": "automatic1111/a1111-with-comfy-144091605.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/faf72336-e305-4f1a-9ca7-f90497cc3f64/original=true/faf72336-e305-4f1a-9ca7-f90497cc3f64.jpeg",
+    "sha256": "07467e663a024b8459fce147b0ca1931b11e809535705d031a58eb6f0bbe7c88",
+    "generator": "automatic1111",
+    "notes": "ComfyUI image-saver upload: A1111 parameters plus an API prompt graph only; the graph is kept as comfy"
+  },
+  {
+    "file": "automatic1111/a1111-with-comfy-145318225.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/0d9656e9-b575-4bf0-955b-330ad9902c09/original=true/0d9656e9-b575-4bf0-955b-330ad9902c09.jpeg",
+    "sha256": "4f30d9bbcb818e0e628b2ed22f504f4bb7147f3484df57b643175ebf2d73c4b4",
+    "generator": "automatic1111",
+    "notes": "ComfyUI image-saver upload: A1111 parameters plus a UI workflow only; the graph is kept as comfy"
+  },
+  {
+    "file": "automatic1111/a1111-with-comfy-148079141.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/55d8c63c-b7ae-4fa4-aa56-0cd30e6a46bd/original=true/55d8c63c-b7ae-4fa4-aa56-0cd30e6a46bd.jpeg",
+    "sha256": "1fb9b9d6adb8c9b8267e04e1dbae88dba6023fc9e8ce2b6fbecf846c2c53f0f7",
+    "generator": "automatic1111",
+    "notes": "ComfyUI image-saver upload: A1111 parameters plus the ComfyUI graph; the graph is kept as comfy"
+  },
+  {
     "file": "automatic1111/addnet-13565793.png",
     "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/601c2264-4300-49fc-98d2-a85c239a1330/original=true/601c2264-4300-49fc-98d2-a85c239a1330.jpeg",
     "sha256": "fc7fad32b06efa09479a84508dfd37d1a8b59730a5d4aec683f839e968d4cac6",
@@ -133,12 +168,6 @@
     "notes": "A1111 png, classic 2023 Model hash format (Deliberate gallery)"
   },
   {
-    "file": "automatic1111/onsite-exifchunk-png.png",
-    "url": "local: downloaded from the civitai generator 2026-08-28 (Z0P1E42FJS1JYF0MWF81QJ62W0)",
-    "sha256": "131317623f1ecfa90af24150ab647fa066b36e22a0ce86f833f0e18b4f135978",
-    "generator": "automatic1111",
-    "notes": "on-site PNG output: all metadata in an eXIf chunk (Artist/Software/UserComment), no text chunks"
-  },  {
     "file": "automatic1111/onsite-140937841.jpeg",
     "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/c62344b8-c404-4ca4-a20e-83bfd0e16e24/original=true/c62344b8-c404-4ca4-a20e-83bfd0e16e24.jpeg",
     "sha256": "77c311f1f274ba84c48f389f47881b2680a3ffee694c77347954e119514f1cc3",
@@ -172,6 +201,13 @@
     "sha256": "6569f1a0fcc2a02a842e7ad0608d5951c9b47e14002163cec6e2d28629c59870",
     "generator": "automatic1111",
     "notes": "on-site era sweep (automatic1111/80to120m)"
+  },
+  {
+    "file": "automatic1111/onsite-exifchunk-png.png",
+    "url": "local: downloaded from the civitai generator 2026-08-28 (Z0P1E42FJS1JYF0MWF81QJ62W0)",
+    "sha256": "131317623f1ecfa90af24150ab647fa066b36e22a0ce86f833f0e18b4f135978",
+    "generator": "automatic1111",
+    "notes": "on-site PNG output: all metadata in an eXIf chunk (Artist/Software/UserComment), no text chunks"
   },
   {
     "file": "automatic1111/quirk-empty-meta-13565664.png",
@@ -410,6 +446,34 @@
     "sha256": "40b235388262c9fafd8526c80a980422046129f549b29b3eb68db8d4e9a03f22",
     "generator": "comfyui",
     "notes": "bulk sweep (&sort=Most%20Reactions&period=AllTime)"
+  },
+  {
+    "file": "comfyui/comfy-airs-offsite-146262814.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/cda271a5-0252-4e12-ae28-e3dfadd59f0c/original=true/cda271a5-0252-4e12-ae28-e3dfadd59f0c.jpeg",
+    "sha256": "1df00d9ac23a64f1de30660afa00024d1c11e63ac3c3c9cea5ecf661bf4e9e47",
+    "generator": "comfyui",
+    "notes": "ComfyUI upload with workflow.extra.airs and no on-site marker; engine stays ComfyUI (civitai#4124)"
+  },
+  {
+    "file": "comfyui/comfy-airs-offsite-150719142.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/532697e4-ccd1-4801-8a56-62ee24375f9b/original=true/532697e4-ccd1-4801-8a56-62ee24375f9b.jpeg",
+    "sha256": "2dd7b8c0ffcefcff4b1a358f2efa7f8a62f7055752794f2aa3d5de3753c10ac8",
+    "generator": "comfyui",
+    "notes": "ComfyUI upload with workflow.extra.airs and no on-site marker; engine stays ComfyUI (civitai#4124)"
+  },
+  {
+    "file": "comfyui/comfy-airs-onsite-149262842.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/68996234-2317-44c6-8729-82ae835eb6e2/original=true/68996234-2317-44c6-8729-82ae835eb6e2.jpeg",
+    "sha256": "673087af62e85dc20ffd7dbf815afaa69b1be92c9c4e20de2e4ca4eec1c0897a",
+    "generator": "comfyui",
+    "notes": "On-site Civitai Comfy generation (Artist ai) with AIRs in node widgets"
+  },
+  {
+    "file": "comfyui/comfy-airs-onsite-150129691.png",
+    "url": "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA/c971424a-ac1b-4b1a-bbea-044bcf3926a3/original=true/c971424a-ac1b-4b1a-bbea-044bcf3926a3.jpeg",
+    "sha256": "c3359f6bf8040d974606a9b255fc9ba08c20aa278df6a49ee8835ee715b034e5",
+    "generator": "comfyui",
+    "notes": "On-site Civitai Comfy generation (Artist ai) with AIRs in node widgets"
   },
   {
     "file": "comfyui/flux-sca-139981506.png",

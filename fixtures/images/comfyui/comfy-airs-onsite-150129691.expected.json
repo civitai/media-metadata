@@ -1,0 +1,82 @@
+{
+  "generator": "comfyui",
+  "madeOnSite": true,
+  "meta": {
+    "prompt": "@ey3, @(osiimi:0.8), @nekoyuu, masterpiece, best quality, amazing quality, highres, absurdres, newest, year 2025, score_9, score_8, score_7, safe, very aesthetic, digital art, very awa, 2.5d, extremely detailed, very detailed, detailed shading, smooth lines, realistic, semi-realism, painterly art style, cel shading, cowboy shot, simple grey background, skinny body, 1girl, solo, female focus, kusano, long hair, bangs, blonde hair, very long hair, green eyes, dress, sleeveless, white dress, sleeveless dress, looking at viewer, sitting, clenched hands to chest, :D, cute",
+    "negativePrompt": "score_1, score_2, score_3, lowres, worst quality, low quality, normal quality, worst details, flat color, blemishes, oversaturation, harsh contrast, bad anatomy, disproportioned body, big head, horrible hands, fused hands, horrible eyes, deformed eyes, extra eyebrows, merged bodies, asymmetrical eyes, unfinished eyes, messy eyes, blank eyes, empty eyes, extra limbs, missing limbs, extra fingers, 6 fingers, 4 fingers, missing fingers, extra digits, fewer digits, cloned face, deformed face, deformed body, mutated arms, extra toes, disfigured, gross proportions, malnourished, ugly, blurry, jpeg artifacts, logo, watermark, artist name, artist signature, deviantart, patron, comic, 3d, duplicate, monochrome, color tint, 4koma, errors, sketch, bulge, motion lines, painted nails, colored nails, empty eyes, blank eyes",
+    "cfgScale": 5,
+    "steps": 30,
+    "sampler": "Euler a",
+    "seed": 23132452432257,
+    "comfy": "{\"prompt\": {\"269\": {\"class_type\": \"CLIPLoader\", \"inputs\": {\"clip_name\": \"urn:air:other:text_encoders:huggingface:circlestone-labs/Anima@main/split_files/text_encoders/qwen_3_06b_base.safetensors\", \"type\": \"stable_diffusion\", \"device\": \"default\"}, \"_meta\": {\"title\": \"Load CLIP\"}}, \"270\": {\"class_type\": \"VAELoader\", \"inputs\": {\"vae_name\": \"urn:air:other:vae:huggingface:circlestone-labs/Anima@main/split_files/vae/qwen_image_vae.safetensors\"}, \"_meta\": {\"title\": \"Load VAE\"}}, \"272\": {\"class_type\": \"UNETLoader\", \"inputs\": {\"unet_name\": \"urn:air:anima:checkpoint:civitai:2695493@3443487\", \"weight_dtype\": \"default\"}, \"_meta\": {\"title\": \"Load Diffusion Model\"}}, \"274\": {\"class_type\": \"EmptyLatentImage\", \"inputs\": {\"width\": 864, \"height\": 1280, \"batch_size\": 1}, \"_meta\": {\"title\": \"Empty Latent Image\"}}, \"318\": {\"class_type\": \"VAEDecode\", \"inputs\": {\"samples\": [\"380\", 0], \"vae\": [\"270\", 0]}, \"_meta\": {\"title\": \"VAE Decode\"}}, \"338\": {\"class_type\": \"SaveImage\", \"inputs\": {\"filename_prefix\": \"ComfyUI\", \"images\": [\"318\", 0]}, \"_meta\": {\"title\": \"Save Image\"}}, \"380\": {\"class_type\": \"KSampler\", \"inputs\": {\"sampler_name\": \"euler_ancestral\", \"scheduler\": \"simple\", \"seed\": 23132452432257, \"steps\": 30, \"cfg\": 5.0, \"denoise\": 1.0, \"model\": [\"558:557\", 0], \"positive\": [\"97:93\", 0], \"negative\": [\"97:92\", 0], \"latent_image\": [\"274\", 0]}, \"_meta\": {\"title\": \"KSampler\"}}, \"563:562\": {\"class_type\": \"LoraLoader\", \"inputs\": {\"lora_name\": \"urn:air:anima:lora:civitai:3063994@3488066\", \"strength_model\": 1.0, \"strength_clip\": 1.0, \"model\": [\"272\", 0], \"clip\": [\"269\", 0]}, \"_meta\": {\"title\": \"Load LoRA (Model and CLIP)\"}}, \"558:557\": {\"class_type\": \"LoraLoader\", \"inputs\": {\"lora_name\": \"urn:air:anima:lora:civitai:2693515@3354496\", \"strength_model\": 1.0, \"strength_clip\": 1.0, \"model\": [\"563:562\", 0], \"clip\": [\"269\", 0]}, \"_meta\": {\"title\": \"Load LoRA (Model and CLIP)\"}}, \"97:92\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"text\": \"score_1, score_2, score_3, lowres, worst quality, low quality, normal quality, worst details, flat color, blemishes, oversaturation, harsh contrast, bad anatomy, disproportioned body, big head, horrible hands, fused hands, horrible eyes, deformed eyes, extra eyebrows, merged bodies, asymmetrical eyes, unfinished eyes, messy eyes, blank eyes, empty eyes, extra limbs, missing limbs, extra fingers, 6 fingers, 4 fingers, missing fingers, extra digits, fewer digits, cloned face, deformed face, deformed body, mutated arms, extra toes, disfigured, gross proportions, malnourished, ugly, blurry, jpeg artifacts, logo, watermark, artist name, artist signature, deviantart, patron, comic, 3d, duplicate, monochrome, color tint, 4koma, errors, sketch, bulge, motion lines, painted nails, colored nails, empty eyes, blank eyes\", \"clip\": [\"558:557\", 1]}, \"_meta\": {\"title\": \"CLIP Text Encode (Negative Prompt)\"}}, \"97:93\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"text\": \"@ey3, @(osiimi:0.8), @nekoyuu, masterpiece, best quality, amazing quality, highres, absurdres, newest, year 2025, score_9, score_8, score_7, safe, very aesthetic, digital art, very awa, 2.5d, extremely detailed, very detailed, detailed shading, smooth lines, realistic, semi-realism, painterly art style, cel shading, cowboy shot, simple grey background, skinny body, 1girl, solo, female focus, kusano, long hair, bangs, blonde hair, very long hair, green eyes, dress, sleeveless, white dress, sleeveless dress, looking at viewer, sitting, clenched hands to chest, :D, cute\", \"clip\": [\"558:557\", 1]}, \"_meta\": {\"title\": \"CLIP Text Encode (Positive Prompt)\"}}}, \"workflow\": undefined}",
+    "engine": "ComfyUI",
+    "civitaiResources": [
+      {
+        "type": "checkpoint",
+        "modelVersionId": 3443487
+      },
+      {
+        "type": "lora",
+        "weight": 1,
+        "modelVersionId": 3488066
+      },
+      {
+        "type": "lora",
+        "weight": 1,
+        "modelVersionId": 3354496
+      }
+    ],
+    "models": [
+      "urn:air:anima:checkpoint:civitai:2695493@3443487"
+    ],
+    "vaes": [
+      "urn:air:other:vae:huggingface:circlestone-labs/Anima@main/split_files/vae/qwen_image_vae.safetensors"
+    ],
+    "scheduler": "simple",
+    "denoise": 1,
+    "width": 864,
+    "height": 1280,
+    "Model": "urn:air:anima:checkpoint:civitai:2695493@3443487"
+  },
+  "generation": {
+    "prompt": "@ey3, @(osiimi:0.8), @nekoyuu, masterpiece, best quality, amazing quality, highres, absurdres, newest, year 2025, score_9, score_8, score_7, safe, very aesthetic, digital art, very awa, 2.5d, extremely detailed, very detailed, detailed shading, smooth lines, realistic, semi-realism, painterly art style, cel shading, cowboy shot, simple grey background, skinny body, 1girl, solo, female focus, kusano, long hair, bangs, blonde hair, very long hair, green eyes, dress, sleeveless, white dress, sleeveless dress, looking at viewer, sitting, clenched hands to chest, :D, cute",
+    "negativePrompt": "score_1, score_2, score_3, lowres, worst quality, low quality, normal quality, worst details, flat color, blemishes, oversaturation, harsh contrast, bad anatomy, disproportioned body, big head, horrible hands, fused hands, horrible eyes, deformed eyes, extra eyebrows, merged bodies, asymmetrical eyes, unfinished eyes, messy eyes, blank eyes, empty eyes, extra limbs, missing limbs, extra fingers, 6 fingers, 4 fingers, missing fingers, extra digits, fewer digits, cloned face, deformed face, deformed body, mutated arms, extra toes, disfigured, gross proportions, malnourished, ugly, blurry, jpeg artifacts, logo, watermark, artist name, artist signature, deviantart, patron, comic, 3d, duplicate, monochrome, color tint, 4koma, errors, sketch, bulge, motion lines, painted nails, colored nails, empty eyes, blank eyes",
+    "steps": 30,
+    "cfgScale": 5,
+    "seed": 23132452432257,
+    "denoise": 1,
+    "width": 864,
+    "height": 1280,
+    "sampler": "Euler a",
+    "scheduler": "simple",
+    "model": {
+      "name": "urn:air:anima:checkpoint:civitai:2695493@3443487",
+      "modelVersionId": 3443487
+    },
+    "resources": [
+      {
+        "kind": "checkpoint",
+        "name": "urn:air:anima:checkpoint:civitai:2695493@3443487",
+        "modelVersionId": 3443487
+      },
+      {
+        "kind": "lora",
+        "weight": 1,
+        "modelVersionId": 3488066
+      },
+      {
+        "kind": "lora",
+        "weight": 1,
+        "modelVersionId": 3354496
+      }
+    ],
+    "tool": {
+      "name": "comfyui"
+    }
+  },
+  "roundTrip": {
+    "formats": [
+      "png"
+    ]
+  }
+}

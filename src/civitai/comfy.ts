@@ -17,6 +17,7 @@ import {
 } from '../image/parsers/comfyui/index';
 import { applyFluxSampler } from '../image/parsers/comfyui/flux';
 import { decodeUserComment } from '../image/read/user-comment';
+import { isMadeOnSite } from './conventions';
 import type { MetadataParser } from '../image/parsers/types';
 import type { ParsedAir } from './air';
 
@@ -92,8 +93,10 @@ function applyCivitaiAirs(
   }
 }
 
+type CivitaiComfyState = ComfyUiState & { onSite?: true };
+
 /** Early civitai on-site comfy generations jammed the workflow JSON (marked by `extra`) into parameters/UserComment. */
-function detectLegacy(exif: Readonly<ExifData>): ComfyUiState | null {
+function detectLegacy(exif: Readonly<ExifData>): CivitaiComfyState | null {
   let generationDetails: string | null = null;
   if (typeof exif.parameters === 'string') {
     generationDetails = exif.parameters;
@@ -118,6 +121,7 @@ function detectLegacy(exif: Readonly<ExifData>): ComfyUiState | null {
       prompt: JSON.stringify(workflow),
       workflow: generationDetails,
       extraMetadata: parsedExtraMetadata,
+      onSite: true,
     };
   } catch {
     return null;
@@ -170,11 +174,13 @@ function applyExtraMetadata(metadata: GenerationMetadata, extraMetadata: Record<
  */
 export function createCivitaiComfyParser(
   resolveAir: (air: string) => ParsedAir
-): MetadataParser<ComfyUiState> {
+): MetadataParser<CivitaiComfyState> {
   return {
     generator: 'comfyui',
     detect(exif) {
-      return detectComfy(exif) ?? detectLegacy(exif);
+      const comfy = detectComfy(exif);
+      if (!comfy) return detectLegacy(exif);
+      return isMadeOnSite(exif) ? { ...comfy, onSite: true } : comfy;
     },
     parse(state, ctx) {
       const { scan } = scanComfyState(state, ctx, selectorIntercept);
@@ -184,21 +190,18 @@ export function createCivitaiComfyParser(
       // a stale widget value here would invent a prompt the generation never had.
       if (state.extraMetadata) scan.promptTextFallback = undefined;
 
-      // Default to an object (not undefined) so airs discovered in resource names below can be
-      // attached even when the image carries only a `prompt` chunk and no `workflow` chunk.
-      const workflow = state.workflow ? (JSON.parse(state.workflow) as any) : {};
+      const workflow = state.workflow ? (JSON.parse(state.workflow) as any) : undefined;
       const { versionIds, modelIds } = parseLegacyAirKeys(workflow?.extra);
-      let isCivitComfy = workflow?.extra?.airs?.length > 0;
+      let airs: string[] = workflow?.extra?.airs ?? [];
+      // AIRs alone don't prove on-site: custom ComfyUI save nodes embed them in uploads.
+      const onSite = airs.length > 0 && (!!state.onSite || state.extraMetadata != null);
 
       const metadata: GenerationMetadata = {
         ...baseComfyMetadata(state, scan),
-        engine: isCivitComfy ? 'Civitai' : 'ComfyUI',
+        engine: onSite ? 'Civitai' : 'ComfyUI',
         versionIds,
         modelIds,
-        // omitted for compliant Civitai workflows, whose graph is recoverable from the airs
-        comfy: isCivitComfy
-          ? undefined
-          : `{"prompt": ${state.prompt}, "workflow": ${state.workflow}}`,
+        comfy: onSite ? undefined : `{"prompt": ${state.prompt}, "workflow": ${state.workflow}}`,
       };
 
       const extraMetadata = state.extraMetadata as Record<string, any> | undefined;
@@ -211,21 +214,15 @@ export function createCivitaiComfyParser(
         if (state.extraMetadata) metadata.extra = state.extraMetadata as Record<string, unknown>;
       }
 
-      // AIRs referenced by resource-name widgets count even when workflow.extra.airs is absent
+      // AIRs in resource-name widgets resolve to resources even when workflow.extra.airs is absent
       const workflowAirs = [
         ...scan.models,
         ...scan.upscalers,
         ...scan.vaes,
         ...scan.additionalResources.map((x) => x.name),
       ].filter((x): x is string => typeof x === 'string' && x.startsWith('urn:air:'));
-      if (workflowAirs.length > 0) {
-        workflow.extra = { airs: workflowAirs };
-        isCivitComfy = true;
-      }
-
-      if (isCivitComfy) {
-        applyCivitaiAirs(metadata, workflow.extra.airs, scan.additionalResources, resolveAir);
-      }
+      if (workflowAirs.length > 0) airs = workflowAirs;
+      if (airs.length > 0) applyCivitaiAirs(metadata, airs, scan.additionalResources, resolveAir);
 
       applyA1111Compat(metadata, ctx.samplerMap);
       return removeEmpty(metadata);

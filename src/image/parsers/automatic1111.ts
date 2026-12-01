@@ -1,5 +1,7 @@
 import type { GenerationMetadata } from '../../shared/schema';
+import type { ExifData } from '../../shared/types';
 import { decodeUserComment } from '../read/user-comment';
+import { cleanBadJson } from './comfyui/graph';
 import {
   normalizeGenerationDetails,
   parseDetailsLine,
@@ -18,7 +20,50 @@ type SDResource = {
   hash?: string;
 };
 
-export type Automatic1111State = { generationDetails: string };
+export type Automatic1111State = {
+  generationDetails: string;
+  /** Raw JSON of a ComfyUI graph saved beside the A1111 text. */
+  comfy?: { prompt?: string; workflow?: string };
+};
+
+function parseJsonObject(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value !== 'string') return undefined;
+  try {
+    const parsed: unknown = JSON.parse(cleanBadJson(value));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * ComfyUI image-saver nodes write an A1111 `parameters` summary (which wins detection) beside the
+ * graph. Keep the graph only when it is one: some savers write `prompt` as `{"positive": ...}`.
+ */
+function detectEmbeddedComfy(exif: Readonly<ExifData>): Automatic1111State['comfy'] {
+  const prompt = parseJsonObject(exif.prompt);
+  const isApiGraph =
+    !!prompt &&
+    Object.values(prompt).some(
+      (node) => !!node && typeof node === 'object' && 'class_type' in node
+    );
+  const isUiWorkflow = Array.isArray(parseJsonObject(exif.workflow)?.nodes);
+  if (!isApiGraph && !isUiWorkflow) return undefined;
+  return {
+    prompt: isApiGraph ? (exif.prompt as string) : undefined,
+    workflow: isUiWorkflow ? (exif.workflow as string) : undefined,
+  };
+}
+
+/** Same stringified shape the ComfyUI parser stores, minus the half that isn't a graph. */
+function stringifyComfy({ prompt, workflow }: NonNullable<Automatic1111State['comfy']>): string {
+  const parts: string[] = [];
+  if (prompt) parts.push(`"prompt": ${prompt}`);
+  if (workflow) parts.push(`"workflow": ${workflow}`);
+  return `{${parts.join(', ')}}`;
+}
 
 /** Extension output that breaks details parsing — everything after these is dropped. */
 const BAD_EXTENSION_KEYS = ['Resources: ', 'Hashed prompt: ', 'Hashed Negative prompt: '];
@@ -187,7 +232,8 @@ export const automatic1111Parser: MetadataParser<Automatic1111State> = {
     }
 
     if (generationDetails?.includes('Steps: ')) {
-      return { generationDetails: normalizeGenerationDetails(generationDetails) };
+      const comfy = detectEmbeddedComfy(exif);
+      return { generationDetails: normalizeGenerationDetails(generationDetails), comfy };
     }
 
     return null;
@@ -213,6 +259,11 @@ export const automatic1111Parser: MetadataParser<Automatic1111State> = {
     const resources = collectResources(metadata);
     applyDimensions(metadata);
     metadata.resources = resources as GenerationMetadata['resources'];
+
+    if (state.comfy) {
+      metadata.engine = 'ComfyUI';
+      metadata.comfy = stringifyComfy(state.comfy);
+    }
 
     return metadata;
   },

@@ -1,0 +1,66 @@
+{
+  "generator": "comfyui",
+  "madeOnSite": false,
+  "meta": {
+    "prompt": "a magnificent steampunk grand bazaar, real elephants, giraffes and raccoons browsing stalls of gears, brass awnings, golden hour, bustling, sharp crisp detail, no humans, ultra detailed, masterpiece, 8k, cinematic epic scale",
+    "negativePrompt": "lowres, blurry, watermark, text, logo, jpeg artifacts, distorted, ugly, deformed",
+    "cfgScale": 1,
+    "steps": 8,
+    "sampler": "Euler",
+    "seed": 42,
+    "comfy": "{\"prompt\": {\"1\": {\"class_type\": \"CheckpointLoaderSimple\", \"inputs\": {\"ckpt_name\": \"krea2/krea2_turbo_fp8_scaled.safetensors\"}}, \"2\": {\"class_type\": \"CLIPLoader\", \"inputs\": {\"clip_name\": \"qwen3vl_4b_fp8_scaled.safetensors\", \"type\": \"krea2\"}}, \"9\": {\"class_type\": \"VAELoader\", \"inputs\": {\"vae_name\": \"qwen_image_vae.safetensors\"}}, \"3\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"clip\": [\"2\", 0], \"text\": \"a magnificent steampunk grand bazaar, real elephants, giraffes and raccoons browsing stalls of gears, brass awnings, golden hour, bustling, sharp crisp detail, no humans, ultra detailed, masterpiece, 8k, cinematic epic scale\"}}, \"4\": {\"class_type\": \"CLIPTextEncode\", \"inputs\": {\"clip\": [\"2\", 0], \"text\": \"lowres, blurry, watermark, text, logo, jpeg artifacts, distorted, ugly, deformed\"}}, \"5\": {\"class_type\": \"KSampler\", \"inputs\": {\"model\": [\"1\", 0], \"seed\": 42, \"steps\": 8, \"cfg\": 1.0, \"sampler_name\": \"euler\", \"scheduler\": \"simple\", \"positive\": [\"3\", 0], \"negative\": [\"4\", 0], \"latent_image\": [\"6\", 0], \"denoise\": 1.0}}, \"6\": {\"class_type\": \"EmptyLatentImage\", \"inputs\": {\"width\": 1344, \"height\": 896, \"batch_size\": 1}}, \"7\": {\"class_type\": \"VAEDecode\", \"inputs\": {\"samples\": [\"5\", 0], \"vae\": [\"9\", 0]}}, \"8\": {\"class_type\": \"SaveImage\", \"inputs\": {\"images\": [\"7\", 0], \"filename_prefix\": \"clawdia/26-10-14/krea2_ab/fp8_bazaar\", \"output_dir\": \"/raid/AI/output/comfyui\"}}}, \"workflow\": {\"extra\": {\"airs\": [\"urn:air:krea2:checkpoint:civitai:2723583@3060999\"]}}}",
+    "engine": "ComfyUI",
+    "civitaiResources": [
+      {
+        "type": "checkpoint",
+        "modelVersionId": 3060999
+      }
+    ],
+    "models": [
+      "krea2/krea2_turbo_fp8_scaled.safetensors"
+    ],
+    "vaes": [
+      "qwen_image_vae.safetensors"
+    ],
+    "scheduler": "simple",
+    "denoise": 1,
+    "width": 1344,
+    "height": 896,
+    "Model": "krea2/krea2_turbo_fp8_scaled"
+  },
+  "generation": {
+    "prompt": "a magnificent steampunk grand bazaar, real elephants, giraffes and raccoons browsing stalls of gears, brass awnings, golden hour, bustling, sharp crisp detail, no humans, ultra detailed, masterpiece, 8k, cinematic epic scale",
+    "negativePrompt": "lowres, blurry, watermark, text, logo, jpeg artifacts, distorted, ugly, deformed",
+    "steps": 8,
+    "cfgScale": 1,
+    "seed": 42,
+    "denoise": 1,
+    "width": 1344,
+    "height": 896,
+    "sampler": "Euler",
+    "scheduler": "simple",
+    "model": {
+      "name": "krea2_turbo_fp8_scaled",
+      "modelVersionId": 3060999
+    },
+    "resources": [
+      {
+        "kind": "checkpoint",
+        "name": "krea2_turbo_fp8_scaled",
+        "modelVersionId": 3060999
+      },
+      {
+        "kind": "vae",
+        "name": "qwen_image_vae"
+      }
+    ],
+    "tool": {
+      "name": "comfyui"
+    }
+  },
+  "roundTrip": {
+    "formats": [
+      "png"
+    ]
+  }
+}
