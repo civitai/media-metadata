@@ -269,6 +269,72 @@ describe('comfyUiParser - prompt text the executed graph does not carry', () => 
     expect(meta.negativePrompt).toBe('');
   });
 
+  describe('a text widget converted to a link keeps its stale value (civitai/civitai#11071)', () => {
+    // Reduced from an upload whose prompt came from an LLM: the encoder's text is
+    // linked through PreviewAny to TextGenerate, which the parser cannot resolve.
+    const llmPrompt = {
+      '4': {
+        class_type: 'KSampler',
+        inputs: {
+          seed: 480762097,
+          steps: 8,
+          cfg: 1,
+          sampler_name: 'res_multistep',
+          scheduler: 'sgm_uniform',
+          denoise: 1,
+          positive: ['24', 0],
+          negative: ['43', 0],
+          latent_image: ['5', 0],
+        },
+      },
+      '5': { class_type: 'EmptyLatentImage', inputs: { width: 1024, height: 1024 } },
+      '24': { class_type: 'CLIPTextEncode', inputs: { text: ['45', 0], clip: ['48', 1] } },
+      '43': { class_type: 'ConditioningZeroOut', inputs: { conditioning: ['24', 0] } },
+      '44': {
+        class_type: 'TextGenerate',
+        inputs: { prompt: 'Describe the image', image: ['30', 0] },
+      },
+      '45': { class_type: 'PreviewAny', inputs: { source: ['44', 0] } },
+    };
+    const encoderNode = (link: number | null, widgets: Record<string, unknown>) => ({
+      id: 24,
+      type: 'CLIPTextEncode',
+      inputs: [
+        { name: 'clip', type: 'CLIP', link: 90 },
+        { name: 'text', type: 'STRING', widget: { name: 'text' }, link },
+      ],
+      ...widgets,
+    });
+
+    it('does not report the named widget value of a linked text input', () => {
+      const meta = parseCore({
+        prompt: JSON.stringify(llmPrompt),
+        workflow: workflowWith([
+          encoderNode(85, { widgets_values: ['STALE'], widgets_values_named: { text: 'STALE' } }),
+        ]),
+      });
+      expect(meta.prompt).toBe('');
+    });
+
+    it('does not report the positional widget value of a linked text input', () => {
+      const meta = parseCore({
+        prompt: JSON.stringify(llmPrompt),
+        workflow: workflowWith([encoderNode(85, { widgets_values: ['STALE'] })]),
+      });
+      expect(meta.prompt).toBe('');
+    });
+
+    it('still recovers the widget text when the text input is not linked', () => {
+      const meta = parseCore({
+        prompt: JSON.stringify(llmPrompt),
+        workflow: workflowWith([
+          encoderNode(null, { widgets_values: ['kept'], widgets_values_named: { text: 'kept' } }),
+        ]),
+      });
+      expect(meta.prompt).toBe('kept');
+    });
+  });
+
   it('never reads a non-encode node widget as the prompt', () => {
     const meta = parseCore({
       prompt: JSON.stringify(linkedTextPrompt),
