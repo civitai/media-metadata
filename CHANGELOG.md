@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.1 — 2026-12-05
+
+**ComfyUI: a prompt widget converted to a linked input no longer supplies the prompt.** ComfyUI
+keeps a widget's last typed value in the `workflow` graph after the widget is converted to an
+input and linked to another node, and that value is not what ran. When the executed graph's `text`
+was a link the parser could not resolve (an LLM, string join or loader node), the widget-text
+fallback read that stale value, so the image was read with an older, unrelated prompt
+(civitai/civitai#11071). The fallback now skips any widget whose workflow input is linked. Fixture
+`comfyui/flux-sca-139981506` is re-blessed: its old blessed prompt was the stale widget.
+
 ## 0.5.0 — 2026-11-30
 
 **Breaking: `extractExif` is now async** (returns `Promise<ExifData>`). ExifReader inflates
