@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.2 — 2026-12-05
+
+**ComfyUI: the workflow widget-text prompt fallback is removed** (#8). When the executed graph's
+`text` was a link the parser could not resolve, the parser used to read the prompt from the
+matching widget in the `workflow` graph. Since 0.5.1 skips linked widgets, that path fired on 0 of
+4,916 public ComfyUI images and 0 fixtures, and a linked text input's widget value is never what
+ran. Such images now read no prompt from that node. The optional `GraphScan.promptTextFallback`
+field is gone from the exported type; `scanGraph` never set it. Fixture output is unchanged.
+
 ## 0.5.1 — 2026-12-05
 
 **ComfyUI: a prompt widget converted to a linked input no longer supplies the prompt.** ComfyUI
