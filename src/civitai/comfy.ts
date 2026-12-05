@@ -185,11 +185,6 @@ export function createCivitaiComfyParser(
     parse(state, ctx) {
       const { scan } = scanComfyState(state, ctx, selectorIntercept);
 
-      // An on-site image carries a curated summary of what actually ran, so an
-      // empty prompt in it is a fact, not a gap — reaching into the UI graph for
-      // a stale widget value here would invent a prompt the generation never had.
-      if (state.extraMetadata) scan.promptTextFallback = undefined;
-
       const workflow = state.workflow ? (JSON.parse(state.workflow) as any) : undefined;
       const { versionIds, modelIds } = parseLegacyAirKeys(workflow?.extra);
       let airs: string[] = workflow?.extra?.airs ?? [];
@@ -208,7 +203,7 @@ export function createCivitaiComfyParser(
       if (extraMetadata && typeof extraMetadata === 'object' && extraMetadata.prompt) {
         applyExtraMetadata(metadata, extraMetadata);
       } else if (scan.customAdvancedSampler) {
-        applyFluxSampler(scan.customAdvancedSampler, metadata, scan.promptTextFallback);
+        applyFluxSampler(scan.customAdvancedSampler, metadata);
       } else {
         applySamplerNode(metadata, scan);
         if (state.extraMetadata) metadata.extra = state.extraMetadata as Record<string, unknown>;

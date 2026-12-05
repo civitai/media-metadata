@@ -32,12 +32,6 @@ const MAX_PROMPT_NODES = 512;
 /** Widget keys a primitive string node puts its literal under (PrimitiveStringMultiline, String Literal). */
 const LITERAL_TEXT_KEYS = ['value', 'string'];
 
-/** Last-resort prompt source for text the executed graph doesn't carry — see `createWidgetTextFallback`. */
-export type PromptTextFallback = (
-  node: ComfyNode,
-  target: 'positive' | 'negative'
-) => string | undefined;
-
 /**
  * `path` holds the nodes on the way to the current one, NOT every node seen: a
  * graph is a DAG, and the same string subtree feeding two inputs of a
@@ -49,17 +43,15 @@ type PromptWalk = { path: Set<ComfyNode>; budget: number };
 export function getPromptText(
   node: ComfyNode,
   target: 'positive' | 'negative' = 'positive',
-  fallback?: PromptTextFallback,
   walk: PromptWalk = { path: new Set(), budget: MAX_PROMPT_NODES }
 ): string {
-  return walkPromptText(node, target, fallback, walk, false) ?? '';
+  return walkPromptText(node, target, walk, false) ?? '';
 }
 
 /**
  * `undefined` means this node supplies no text AT ALL; `''` means it supplies
- * text and that text is empty. The caller needs the difference: an empty value
- * the graph actually resolved is the answer, and reaching past it to a stale UI
- * widget fabricates a prompt the run never used.
+ * text and that text is empty. A concatenate needs the difference: a part that
+ * resolved to empty still counts as resolved.
  *
  * `viaStringEdge` is false on the conditioning hops and true once the walk is
  * following a string input. Only then may a bare `value`/`string` widget be read
@@ -68,7 +60,6 @@ export function getPromptText(
 function walkPromptText(
   node: ComfyNode,
   target: 'positive' | 'negative',
-  fallback: PromptTextFallback | undefined,
   walk: PromptWalk,
   viaStringEdge: boolean
 ): string | undefined {
@@ -76,7 +67,7 @@ function walkPromptText(
   walk.budget--;
   walk.path.add(node);
   try {
-    return readPromptText(node, target, fallback, walk, viaStringEdge);
+    return readPromptText(node, target, walk, viaStringEdge);
   } finally {
     walk.path.delete(node);
   }
@@ -85,12 +76,11 @@ function walkPromptText(
 function readPromptText(
   node: ComfyNode,
   target: 'positive' | 'negative',
-  fallback: PromptTextFallback | undefined,
   walk: PromptWalk,
   viaStringEdge: boolean
 ): string | undefined {
   if (node.class_type === 'ControlNetApply' || node.class_type === 'FluxGuidance')
-    return walkPromptText(node.inputs.conditioning as ComfyNode, target, fallback, walk, false);
+    return walkPromptText(node.inputs.conditioning as ComfyNode, target, walk, false);
 
   // Handle wildcard nodes
   if (node.inputs?.populated_text) node.inputs.text = node.inputs.populated_text;
@@ -101,7 +91,7 @@ function readPromptText(
     if (text) return text;
     resolvedEmpty = true;
   } else if (text && typeof (text as ComfyNode).class_type !== 'undefined') {
-    const linked = walkPromptText(text as ComfyNode, target, fallback, walk, true);
+    const linked = walkPromptText(text as ComfyNode, target, walk, true);
     if (linked) return linked;
     if (linked !== undefined) resolvedEmpty = true;
   }
@@ -128,7 +118,7 @@ function readPromptText(
       let value: string | undefined;
       if (typeof part === 'string') value = part;
       else if (part && typeof (part as ComfyNode).class_type === 'string')
-        value = walkPromptText(part as ComfyNode, target, fallback, walk, true);
+        value = walkPromptText(part as ComfyNode, target, walk, true);
       if (value === undefined) continue;
       anyResolved = true;
       if (value.length) parts.push(value);
@@ -140,8 +130,7 @@ function readPromptText(
     if (anyResolved) return '';
   }
 
-  if (resolvedEmpty) return '';
-  return fallback?.(node, target);
+  return resolvedEmpty ? '' : undefined;
 }
 
 export type ComfyNumber = ComfyNode | number;
@@ -180,8 +169,6 @@ export type GraphScan = {
   additionalResources: AdditionalResource[];
   /** The Flux-style sampler node, when the graph has one. */
   customAdvancedSampler: ComfyNode | undefined;
-  /** `scanComfyState` sets this; a plugin calling `scanGraph` directly gets no fallback. */
-  promptTextFallback?: PromptTextFallback;
 };
 
 /** Widget keys that hold a resource NAME; how a linked name resolves is the caller's policy. */

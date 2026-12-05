@@ -4,7 +4,7 @@ import { fromJson, removeEmpty } from '../../../shared/utils';
 import { decodeUserComment } from '../../read/user-comment';
 import { applyA1111Compat } from '../a1111-compat';
 import type { MetadataParser, ParserContext } from '../types';
-import type { ComfyNode, GraphScan, NodeNameIntercept, PromptTextFallback } from './graph';
+import type { ComfyNode, GraphScan, NodeNameIntercept } from './graph';
 import {
   cleanBadJson,
   createNameResolver,
@@ -62,8 +62,8 @@ export function applySamplerNode(metadata: GenerationMetadata, scan: GraphScan) 
   const node =
     candidates.find((x) => x.latent_image?.class_type === 'EmptyLatentImage') ?? candidates[0];
   if (!node) return;
-  metadata.prompt = getPromptText(node.positive, 'positive', scan.promptTextFallback);
-  metadata.negativePrompt = getPromptText(node.negative, 'negative', scan.promptTextFallback);
+  metadata.prompt = getPromptText(node.positive, 'positive');
+  metadata.negativePrompt = getPromptText(node.negative, 'negative');
   metadata.cfgScale = node.cfg;
   metadata.steps = node.steps;
   const seed = node.seed ?? node.noise_seed;
@@ -101,96 +101,6 @@ function toFiniteNumber(value: unknown): number | undefined {
   return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
 }
 
-/** The workflow fallback is restricted to text-encode nodes; other widgets hold filenames and modes. */
-const TEXT_ENCODE_CLASS = /textencode/i;
-
-type WorkflowNode = {
-  id?: number | string;
-  type?: string;
-  inputs?: unknown;
-  widgets_values?: unknown;
-  /** Newer frontends also key the widget values by name. */
-  widgets_values_named?: unknown;
-};
-
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
-
-function nonEmptyString(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim().length > 0 ? value : undefined;
-}
-
-/** Widgets converted to a link: ComfyUI keeps their last typed value, which is not what ran. */
-function linkedWidgets(node: WorkflowNode): Set<string> {
-  const linked = new Set<string>();
-  if (!Array.isArray(node.inputs)) return linked;
-  for (const input of node.inputs) {
-    const name = asRecord(asRecord(input)?.widget)?.name;
-    if (typeof name === 'string' && asRecord(input)?.link != null) linked.add(name);
-  }
-  return linked;
-}
-
-/** Positional widgets don't say which slot is the text; guessing stored `token_normalization` as a prompt, so read slot 0 or decline. */
-function promptWidget(node: WorkflowNode, target: 'positive' | 'negative'): string | undefined {
-  const keys = ['text', `text_${target}`, 'text_g', 'populated_text'];
-  const linked = linkedWidgets(node);
-  const named = asRecord(node.widgets_values_named) ?? asRecord(node.widgets_values);
-  if (named) {
-    for (const key of keys)
-      if (!linked.has(key) && nonEmptyString(named[key])) return named[key] as string;
-    return undefined;
-  }
-  if (keys.some((key) => linked.has(key))) return undefined;
-  return Array.isArray(node.widgets_values) ? nonEmptyString(node.widgets_values[0]) : undefined;
-}
-
-/**
- * Reads an encode node's prompt widget from the UI `workflow` graph when the
- * executed `prompt` graph's text is a link the parser could not resolve. A widget
- * whose input is linked is skipped: its stored value predates the link.
- */
-export function createWidgetTextFallback(
-  workflowJson: string | undefined,
-  prompt: Record<string, ComfyNode>
-): PromptTextFallback | undefined {
-  if (!workflowJson) return undefined;
-  let workflowNodes: WorkflowNode[];
-  try {
-    workflowNodes =
-      (JSON.parse(cleanBadJson(workflowJson)) as { nodes?: WorkflowNode[] }).nodes ?? [];
-  } catch {
-    return undefined;
-  }
-  if (!workflowNodes.length) return undefined;
-
-  const byId = new Map<string, WorkflowNode>();
-  const ambiguous = new Set<string>();
-  for (const node of workflowNodes) {
-    if (node?.id == null) continue;
-    const id = String(node.id);
-    // Two nodes on one id says nothing about which the executed graph means, and
-    // last-write-wins would pick one of their prompts at random.
-    if (byId.has(id)) ambiguous.add(id);
-    byId.set(id, node);
-  }
-  for (const id of ambiguous) byId.delete(id);
-  const idByNode = new Map<ComfyNode, string>();
-  for (const [id, node] of Object.entries(prompt)) idByNode.set(node, id);
-
-  return (node, target) => {
-    if (!TEXT_ENCODE_CLASS.test(node.class_type ?? '')) return undefined;
-    const id = idByNode.get(node);
-    const workflowNode = id !== undefined ? byId.get(id) : undefined;
-    // Same id AND same class, or the two graphs aren't describing the same node.
-    if (!workflowNode || workflowNode.type !== node.class_type) return undefined;
-    return promptWidget(workflowNode, target);
-  };
-}
-
 /** Shared body for the core parser and plugin parsers that extend it. */
 export function scanComfyState(
   state: ComfyUiState,
@@ -200,7 +110,6 @@ export function scanComfyState(
   const prompt = JSON.parse(cleanBadJson(state.prompt as string)) as Record<string, ComfyNode>;
   ctx.onDebug?.('nodeJson', prompt);
   const scan = scanGraph(prompt, createNameResolver(prompt, intercept));
-  scan.promptTextFallback = createWidgetTextFallback(state.workflow, prompt);
   return { prompt, scan };
 }
 
@@ -233,7 +142,7 @@ export const comfyUiParser: MetadataParser<ComfyUiState> = {
     const metadata = baseComfyMetadata(state, scan);
 
     if (scan.customAdvancedSampler) {
-      applyFluxSampler(scan.customAdvancedSampler, metadata, scan.promptTextFallback);
+      applyFluxSampler(scan.customAdvancedSampler, metadata);
     } else {
       applySamplerNode(metadata, scan);
     }

@@ -256,20 +256,7 @@ describe('comfyUiParser - prompt text the executed graph does not carry', () => 
     return comfyUiParser.parse(state!, ctx) as Record<string, any>;
   }
 
-  it('recovers the prompt from the workflow widget the encode node kept', () => {
-    const meta = parseCore({
-      prompt: JSON.stringify(linkedTextPrompt),
-      workflow: workflowWith([
-        { id: 6, type: 'CLIPTextEncode', widgets_values: ['a marble crown'] },
-        { id: 200, type: 'iToolsPromptLoader', widgets_values: ['prompts.txt', 0, 'increment'] },
-      ]),
-    });
-    expect(meta.prompt).toBe('a marble crown');
-    // The zero-out node feeds no text, and no widget of its own may stand in for one.
-    expect(meta.negativePrompt).toBe('');
-  });
-
-  describe('a text widget converted to a link keeps its stale value (civitai/civitai#11071)', () => {
+  describe('the workflow widget of a linked text input is stale and never read (civitai/civitai#11071)', () => {
     // Reduced from an upload whose prompt came from an LLM: the encoder's text is
     // linked through PreviewAny to TextGenerate, which the parser cannot resolve.
     const llmPrompt = {
@@ -323,26 +310,6 @@ describe('comfyUiParser - prompt text the executed graph does not carry', () => 
       });
       expect(meta.prompt).toBe('');
     });
-
-    it('still recovers the widget text when the text input is not linked', () => {
-      const meta = parseCore({
-        prompt: JSON.stringify(llmPrompt),
-        workflow: workflowWith([
-          encoderNode(null, { widgets_values: ['kept'], widgets_values_named: { text: 'kept' } }),
-        ]),
-      });
-      expect(meta.prompt).toBe('kept');
-    });
-  });
-
-  it('never reads a non-encode node widget as the prompt', () => {
-    const meta = parseCore({
-      prompt: JSON.stringify(linkedTextPrompt),
-      workflow: workflowWith([
-        { id: 200, type: 'iToolsPromptLoader', widgets_values: ['prompts.txt', 0, 'increment'] },
-      ]),
-    });
-    expect(meta.prompt).toBe('');
   });
 
   it('keeps the executed graph authoritative when it carries the text itself', () => {
@@ -365,16 +332,6 @@ describe('comfyUiParser - prompt text the executed graph does not carry', () => 
     const meta = parseCore({
       prompt: JSON.stringify(prompt),
       workflow: workflowWith([{ id: 6, type: 'CLIPTextEncode', widgets_values: ['stale text'] }]),
-    });
-    expect(meta.prompt).toBe('');
-  });
-
-  it('ignores a workflow node whose class does not match the executed one', () => {
-    const meta = parseCore({
-      prompt: JSON.stringify(linkedTextPrompt),
-      workflow: workflowWith([
-        { id: 6, type: 'SomethingElse', widgets_values: ['not the prompt'] },
-      ]),
     });
     expect(meta.prompt).toBe('');
   });
@@ -659,54 +616,6 @@ describe('comfyUiParser - prompts assembled inside the executed graph', () => {
     expect(meta.prompt).toBe('masterpiece, 1girl, white hair, simple background');
     expect(meta.negativePrompt).toBe('worst quality');
   });
-
-  // The regression this pair exists to stop: BNK_CLIPTextEncodeAdvanced's positional
-  // widgets are [text, token_normalization, weight_interpretation], and the text slot
-  // is empty here — reading the first non-empty string stored 'length+mean' as the
-  // prompt on a real user's image.
-  it('never reads a later widget slot when the text slot is empty', () => {
-    const noBuilder = {
-      ...builderGraph,
-      '287': { class_type: 'SomeOpaqueNode', inputs: { seed: 1 } },
-    };
-    const meta = parseCore({
-      prompt: JSON.stringify(noBuilder),
-      workflow: JSON.stringify({
-        nodes: [
-          {
-            id: 274,
-            type: 'BNK_CLIPTextEncodeAdvanced',
-            widgets_values: ['', 'length+mean', 'comfy++'],
-          },
-        ],
-      }),
-    });
-    expect(meta.prompt).toBe('');
-  });
-
-  it('reads the named widget map newer frontends write, by widget name', () => {
-    const linked = {
-      ...builderGraph,
-      '287': { class_type: 'SomeOpaqueNode', inputs: { seed: 1 } },
-    };
-    const meta = parseCore({
-      prompt: JSON.stringify(linked),
-      workflow: JSON.stringify({
-        nodes: [
-          {
-            id: 274,
-            type: 'BNK_CLIPTextEncodeAdvanced',
-            widgets_values: ['', 'length+mean', 'comfy++'],
-            widgets_values_named: {
-              text: 'the recovered prompt',
-              token_normalization: 'length+mean',
-            },
-          },
-        ],
-      }),
-    });
-    expect(meta.prompt).toBe('the recovered prompt');
-  });
 });
 
 describe('comfyUiParser - a partial graph degrades instead of throwing', () => {
@@ -881,9 +790,8 @@ describe('comfyUiParser - shared and cyclic string subtrees', () => {
 });
 
 describe('comfyUiParser - the flux sampler path', () => {
-  // SamplerCustomAdvanced graphs take a different branch from KSampler ones, and it
-  // had none of this coverage: every prompt-recovery test above goes through
-  // applySamplerNode instead.
+  // SamplerCustomAdvanced graphs take a different branch from KSampler ones
+  // (applyFluxSampler, not applySamplerNode).
   const fluxGraph = (textInputs: Record<string, unknown>) => ({
     '1': {
       class_type: 'SamplerCustomAdvanced',
@@ -911,36 +819,22 @@ describe('comfyUiParser - the flux sampler path', () => {
     return comfyUiParser.parse(state!, ctx) as Record<string, any>;
   };
 
-  it('recovers the prompt from the workflow widget on a flux graph', () => {
-    const meta = parseFlux(
-      fluxGraph({ text: ['9', 0] }),
-      JSON.stringify({
-        nodes: [{ id: 7, type: 'CLIPTextEncode', widgets_values: ['a flux prompt'] }],
-      })
-    );
-    expect(meta.prompt).toBe('a flux prompt');
-    expect(meta.seed).toBe(77);
-  });
-
-  it('keeps the flux graph authoritative over the workflow widget', () => {
+  it('reads the prompt and seed off a flux graph', () => {
     const meta = parseFlux(
       fluxGraph({ text: 'what actually ran' }),
       JSON.stringify({ nodes: [{ id: 7, type: 'CLIPTextEncode', widgets_values: ['stale'] }] })
     );
     expect(meta.prompt).toBe('what actually ran');
+    expect(meta.seed).toBe(77);
   });
 
-  it('carries the fallback through the civitai plugin parser too', () => {
-    const state = civitaiComfy.detect(
-      {
-        prompt: JSON.stringify(fluxGraph({ text: ['9', 0] })),
-        workflow: JSON.stringify({
-          nodes: [{ id: 7, type: 'CLIPTextEncode', widgets_values: ['a flux prompt'] }],
-        }),
-      },
-      ctx
+  it('reads no prompt from the workflow widget when the flux text is an unresolved link', () => {
+    const meta = parseFlux(
+      fluxGraph({ text: ['9', 0] }),
+      JSON.stringify({ nodes: [{ id: 7, type: 'CLIPTextEncode', widgets_values: ['stale'] }] })
     );
-    expect((civitaiComfy.parse(state!, ctx) as Record<string, any>).prompt).toBe('a flux prompt');
+    expect(meta.prompt).toBeUndefined();
+    expect(meta.seed).toBe(77);
   });
 });
 
@@ -1010,27 +904,6 @@ describe('comfyUiParser - malformed and hostile graphs keep their other fields',
     expect(meta.additionalResources).toEqual([
       { name: 'a.safetensors', type: 'lora', strength: 0.75, strengthClip: undefined },
     ]);
-  });
-
-  it('declines rather than guessing when the workflow JSON is malformed', () => {
-    const { meta } = readThrough(
-      { ...sampler({}), '2': { class_type: 'CLIPTextEncode', inputs: { text: ['9', 0] } } },
-      '{ this is not json'
-    );
-    expect(meta.prompt).toBe('');
-  });
-
-  it('declines when two workflow nodes claim the same id', () => {
-    const { meta } = readThrough(
-      { ...sampler({}), '2': { class_type: 'CLIPTextEncode', inputs: { text: ['9', 0] } } },
-      JSON.stringify({
-        nodes: [
-          { id: 2, type: 'CLIPTextEncode', widgets_values: ['first'] },
-          { id: 2, type: 'CLIPTextEncode', widgets_values: ['second'] },
-        ],
-      })
-    );
-    expect(meta.prompt).toBe('');
   });
 
   it('does not reach past a linked text that genuinely resolved to empty', () => {
