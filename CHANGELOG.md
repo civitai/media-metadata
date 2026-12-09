@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.3 — 2026-12-09
+
+**ComfyUI WebP: the graph is read from any EXIF tag** (#11). ComfyUI save nodes write each graph
+into an EXIF text tag as `<key>:<json>`, and ComfyUI's own loader reads the key from the value, not
+the tag. The parser only looked at Model, so a WebP whose save node used another tag read no
+prompt, checkpoint or LoRAs. New `readExifGraphTags` finds `prompt:{` / `workflow:{` in any tag,
+and the `workflow` tag is now read too (the stored `comfy` blob used to hold the API prompt twice).
+
+**A1111 text beside a ComfyUI graph: unweighted LoRAs take the graph's strength** (#11). A LoRA from
+`Lora hashes` with no weight takes `strength_model` from the graph loader with the same file name. A
+`<lora:name:w>` weight from the text still wins.
+
 ## 0.5.2 — 2026-12-05
 
 **ComfyUI: the workflow widget-text prompt fallback is removed** (#8). When the executed graph's
