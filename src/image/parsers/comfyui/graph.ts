@@ -24,6 +24,28 @@ export function cleanBadJson(str: string) {
     .replace(/\[Infinity\]/g, '[]');
 }
 
+const EXIF_GRAPH_PREFIX = /^(prompt|workflow):(?=\s*\{)/;
+
+/**
+ * ComfyUI's WebP savers write each graph into an EXIF text tag as `<key>:<json>`. Core puts
+ * `prompt` in Model and `workflow` in Make, but save nodes differ, and ComfyUI's own loader reads
+ * the key from the value whatever the tag, so this does too.
+ */
+export function readExifGraphTags(exif: Readonly<Record<string, unknown>>): {
+  prompt?: string;
+  workflow?: string;
+} {
+  const found: { prompt?: string; workflow?: string } = {};
+  for (const value of Object.values(exif)) {
+    const text = Array.isArray(value) ? value[0] : value;
+    if (typeof text !== 'string') continue;
+    const key = EXIF_GRAPH_PREFIX.exec(text)?.[1] as 'prompt' | 'workflow' | undefined;
+    if (!key || found[key]) continue;
+    found[key] = text.slice(key.length + 1);
+  }
+  return found;
+}
+
 // Bounds the WORK, not the node count: a subtree feeding two inputs is walked
 // once per path, so a diamond chain costs 2^depth without this. Real concatenate
 // chains run to ~10 nodes, and a chain longer than this truncates SILENTLY.
