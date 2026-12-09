@@ -10,6 +10,7 @@ import {
   createNameResolver,
   getNumberValue,
   getPromptText,
+  readExifGraphTags,
   scanGraph,
 } from './graph';
 import { applyFluxSampler } from './flux';
@@ -21,7 +22,7 @@ export type ComfyUiState = {
 };
 
 // #region [detect]
-/** Standard ComfyUI PNG (`prompt`/`workflow` text chunks) and WebP (prompt JSON in EXIF Model). */
+/** Standard ComfyUI PNG (`prompt`/`workflow` text chunks) and WebP (`prompt:`/`workflow:` EXIF tags). */
 export function detectComfy(exif: Readonly<ExifData>): ComfyUiState | null {
   if (exif.prompt || exif.workflow) {
     return {
@@ -31,12 +32,9 @@ export function detectComfy(exif: Readonly<ExifData>): ComfyUiState | null {
     };
   }
 
-  // ComfyUI webp save nodes put the prompt JSON in the EXIF Model tag, prefixed `prompt:`
-  const model = exif.Model;
-  if (!Array.isArray(model) || typeof model[0] !== 'string' || !model[0].startsWith('prompt:'))
-    return null;
+  const tags = readExifGraphTags(exif);
+  if (!tags.prompt) return null;
 
-  const comfyJson = model[0].replace(/^prompt:/, '');
   let extraMetadata: unknown;
   if (exif.userComment instanceof Uint8Array) {
     try {
@@ -49,7 +47,8 @@ export function detectComfy(exif: Readonly<ExifData>): ComfyUiState | null {
       extraMetadata = undefined;
     }
   }
-  return { prompt: comfyJson, workflow: comfyJson, extraMetadata };
+  // A save node that writes no workflow tag still gets a `comfy` blob ComfyUI can load.
+  return { prompt: tags.prompt, workflow: tags.workflow ?? tags.prompt, extraMetadata };
 }
 // #endregion
 

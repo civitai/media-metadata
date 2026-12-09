@@ -1,7 +1,8 @@
 import type { GenerationMetadata } from '../../shared/schema';
 import type { ExifData } from '../../shared/types';
 import { decodeUserComment } from '../read/user-comment';
-import { cleanBadJson } from './comfyui/graph';
+import { cleanBadJson, createNameResolver, readExifGraphTags, scanGraph } from './comfyui/graph';
+import type { ComfyNode } from './comfyui/graph';
 import {
   normalizeGenerationDetails,
   parseDetailsLine,
@@ -43,18 +44,51 @@ function parseJsonObject(value: unknown): Record<string, unknown> | undefined {
  * graph. Keep the graph only when it is one: some savers write `prompt` as `{"positive": ...}`.
  */
 function detectEmbeddedComfy(exif: Readonly<ExifData>): Automatic1111State['comfy'] {
-  const prompt = parseJsonObject(exif.prompt);
+  const exifTags = readExifGraphTags(exif);
+  const promptText = typeof exif.prompt === 'string' ? exif.prompt : exifTags.prompt;
+  const workflowText = typeof exif.workflow === 'string' ? exif.workflow : exifTags.workflow;
+  const prompt = parseJsonObject(promptText);
   const isApiGraph =
     !!prompt &&
     Object.values(prompt).some(
       (node) => !!node && typeof node === 'object' && 'class_type' in node
     );
-  const isUiWorkflow = Array.isArray(parseJsonObject(exif.workflow)?.nodes);
+  const isUiWorkflow = Array.isArray(parseJsonObject(workflowText)?.nodes);
   if (!isApiGraph && !isUiWorkflow) return undefined;
   return {
-    prompt: isApiGraph ? (exif.prompt as string) : undefined,
-    workflow: isUiWorkflow ? (exif.workflow as string) : undefined,
+    prompt: isApiGraph ? promptText : undefined,
+    workflow: isUiWorkflow ? workflowText : undefined,
   };
+}
+
+const LORA_TYPES = new Set(['lora', 'lycoris', 'locon', 'dora']);
+const loraKey = (name: string) =>
+  name
+    .split(/[\\/]/)
+    .pop()!
+    .replace(/\.(safetensors|ckpt|pt|bin)$/i, '')
+    .toLowerCase();
+
+/**
+ * `Lora hashes` carry no weight, so a LoRA the text left unweighted takes the strength of the
+ * graph's loader for the same file. A `<lora:name:w>` weight from the text wins.
+ */
+function fillLoraWeightsFromGraph(resources: SDResource[], promptJson: string) {
+  const unweighted = resources.filter((r) => r.weight == null && LORA_TYPES.has(r.type));
+  if (!unweighted.length) return;
+  let graph: Record<string, ComfyNode>;
+  try {
+    graph = JSON.parse(cleanBadJson(promptJson)) as Record<string, ComfyNode>;
+  } catch {
+    return;
+  }
+  const strengths = new Map<string, number>();
+  for (const lora of scanGraph(graph, createNameResolver(graph)).additionalResources)
+    if (Number.isFinite(lora.strength)) strengths.set(loraKey(lora.name), lora.strength);
+  for (const resource of unweighted) {
+    const weight = strengths.get(loraKey(resource.name));
+    if (weight != null) resource.weight = weight;
+  }
 }
 
 /** Same stringified shape the ComfyUI parser stores, minus the half that isn't a graph. */
@@ -261,6 +295,7 @@ export const automatic1111Parser: MetadataParser<Automatic1111State> = {
     metadata.resources = resources as GenerationMetadata['resources'];
 
     if (state.comfy) {
+      if (state.comfy.prompt) fillLoraWeightsFromGraph(resources, state.comfy.prompt);
       metadata.engine = 'ComfyUI';
       metadata.comfy = stringifyComfy(state.comfy);
     }
