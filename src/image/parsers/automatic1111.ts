@@ -74,7 +74,7 @@ const loraKey = (name: string) =>
  * graph's loader for the same file. A `<lora:name:w>` weight from the text wins.
  */
 function fillLoraWeightsFromGraph(resources: SDResource[], promptJson: string) {
-  const unweighted = resources.filter((r) => r.weight == null && LORA_TYPES.has(r.type));
+  const unweighted = resources.filter((r) => r.weight == null && r.name && LORA_TYPES.has(r.type));
   if (!unweighted.length) return;
   let graph: Record<string, ComfyNode>;
   try {

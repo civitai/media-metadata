@@ -117,6 +117,16 @@ describe('A1111 parameters beside a ComfyUI graph: LoRA weights', () => {
     expect(JSON.parse(meta.comfy as string)).toEqual({ prompt: GRAPH, workflow: WORKFLOW });
   });
 
+  it('skips an AddNet LoRA whose name did not parse instead of throwing', () => {
+    const addNet =
+      ', AddNet Enabled: True, AddNet Module 1: LoRA, AddNet Model 1: not a name-hash pair';
+    const { weights } = parse({
+      ...png('a lighthouse at dusk'),
+      parameters: params('a lighthouse at dusk') + addNet,
+    });
+    expect(weights).toMatchObject({ detail_tweaker: 0.6, ink_wash: 0.9, tagged_lora: 0.8 });
+  });
+
   it('leaves plain A1111 text with no graph exactly as before', () => {
     const { meta, weights } = parse({ parameters: params('a lighthouse at dusk') });
     expect(meta.comfy).toBeUndefined();
