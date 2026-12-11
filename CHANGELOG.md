@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4 — 2026-12-11
+
+**Release pipeline: npm publishing moves to GitHub Actions trusted publishing** (#15). Pushing a `vX.Y.Z` tag
+now publishes with provenance and no npm token. No change to the package contents.
+
 ## 0.5.3 — 2026-12-09
 
 **ComfyUI WebP: the graph is read from any EXIF tag** (#11). ComfyUI save nodes write each graph
